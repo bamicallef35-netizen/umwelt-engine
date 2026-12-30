@@ -24,8 +24,8 @@ out. The sign model is C. S. Peirce's. The engineering question is
 cybernetic in the old sense: how a small machine with a few sensors
 builds a stable, shareable model of its surroundings under noise, packet
 loss and partition. Umwelt Engine is the open core of the autonomy stack
-I'm building at Sentinus, for robots that have to keep working without
-GPS or a network link.
+I'm building for robots that have to keep working without GPS or a
+network link.
 
 ## At a glance
 
