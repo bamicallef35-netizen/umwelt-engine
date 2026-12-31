@@ -9,6 +9,10 @@ entry is tagged with the phase it shipped in; ADR numbers reference
 ## [Unreleased]
 
 ### Added
+- `docs/hardware/`: the audit stream of the first board run
+  (NUCLEO-F446RE, 16 August 2026), unedited, with a page that replays
+  it. The README gains an On hardware section stating what the run
+  shows and its limits.
 - `web/`: the `no_std` core as a WebAssembly `cdylib` (its own workspace,
   no wasm-bindgen), and `docs/index.html`, a live page that replays the
   Hyde Park trace, or the viewer's pointer, through it and draws every

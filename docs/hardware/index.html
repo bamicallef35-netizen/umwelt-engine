@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>umwelt-engine, on hardware / Benjamin Micallef</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #12161b; --line: #232a32;
+    --ink: #dfe6ec; --dim: #8a97a3; --faint: #4d5a66;
+    --nominal: #4da3ff; --caution: #f0b429; --mrm: #f4623a; --hold: #9aa5ae;
+    --ego: #4da3ff; --target: #f4623a; --accent: #6ee7b7;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.5 "SF Mono", ui-monospace, Menlo, monospace; padding: 20px 24px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+  h1 { font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+  .sub { color: var(--dim); font-size: 12px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 300px; gap: 14px; margin-top: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h2 { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  canvas { width: 100%; display: block; }
+  .controls { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { background: #1a2028; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button.active { border-color: var(--accent); color: var(--accent); }
+  .states { display: grid; gap: 6px; }
+  .state { border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; color: var(--faint); display: flex; justify-content: space-between; align-items: center; transition: all .15s; }
+  .state.on { color: var(--ink); border-width: 2px; }
+  #st-NOMINAL.on { border-color: var(--nominal); } #st-CAUTION.on { border-color: var(--caution); }
+  #st-MRM_ENGAGED.on { border-color: var(--mrm); } #st-HOLD_SAFE.on { border-color: var(--hold); }
+  .led { width: 10px; height: 10px; border-radius: 50%; background: #202830; }
+  .led.lit { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  #translog { font-size: 12px; color: var(--dim); max-height: 210px; overflow-y: auto; }
+  #translog div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  #translog .cause { color: var(--ink); }
+  #verdict { font-size: 12px; color: var(--dim); white-space: pre-wrap; }
+  #verdict .det { color: var(--accent); font-weight: 600; }
+  .meta { font-size: 11px; color: var(--faint); margin-top: 8px; }
+  .clock { color: var(--accent); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>UMWELT: the engine's world, from its own audit stream</h1>
+  <span class="sub">every pixel below is drawn from audit rows the STM32 emitted · the input is a scripted drive the board regenerates on-chip</span>
+</header>
+<div class="sub">source: <span id="srcname">silicon-run-2026-08-16.log (NUCLEO-F446RE, captured over USB serial)</span> · t = <span class="clock" id="clock">0.0</span> s</div>
+
+<div class="grid">
+  <div>
+    <div class="panel">
+      <h2>Channels the machine perceives: its entire world</h2>
+      <canvas id="chart" height="300"></canvas>
+    </div>
+    <div class="controls">
+      <button id="play" class="active">pause</button>
+      <button id="restart">restart</button>
+      <span class="sub">speed</span>
+      <button class="spd" data-s="1">1×</button>
+      <button class="spd active" data-s="5">5×</button>
+      <button class="spd" data-s="20">20×</button>
+      <span style="flex:1"></span>
+      <button id="serial">connect live board</button>
+    </div>
+    <div class="meta" id="metaline"></div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Reflex state <span style="float:right" class="led" id="led"></span></h2>
+      <div class="states">
+        <div class="state" id="st-NOMINAL"><span>NOMINAL</span><span class="sub">cruise</span></div>
+        <div class="state" id="st-CAUTION"><span>CAUTION</span><span class="sub">obstacle evidence</span></div>
+        <div class="state" id="st-MRM_ENGAGED"><span>MRM ENGAGED</span><span class="sub">safe-stop executing</span></div>
+        <div class="state" id="st-HOLD_SAFE"><span>HOLD_SAFE</span><span class="sub">latched at rest</span></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Transitions (with recorded cause)</h2>
+      <div id="translog"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Evidence</h2>
+      <div id="verdict">replaying…</div>
+    </div>
+  </div>
+</div>
+
+<div class="sub" style="margin-top:14px"><a href="silicon-run-2026-08-16.log">the log, unedited</a> · <a href="https://github.com/bamicallef35-netizen/umwelt-engine#on-hardware">what this run shows and its limits</a> · <a href="../">the core in the browser</a></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const chart = $("chart"), ctx = chart.getContext("2d");
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const STATE_COLOR = { NOMINAL: cssVar("--nominal"), CAUTION: cssVar("--caution"),
+                      MRM_ENGAGED: cssVar("--mrm"), HOLD_SAFE: cssVar("--hold") };
+
+let rows = [], banner = [], meta = null, durationUs = 90_000_000;
+let simUs = 0, speed = 5, playing = true, lastFrame = null;
+
+function ingestText(text) {
+  rows = []; banner = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("{")) { try { rows.push(JSON.parse(line)); } catch (e) {} }
+    else banner.push(line);
+  }
+  meta = rows.find(r => r.ev === "meta") || null;
+  const last = rows.filter(r => r.tick_us !== undefined);
+  if (last.length) durationUs = Math.max(...last.map(r => r.tick_us)) + 1_000_000;
+  $("metaline").textContent = meta
+    ? `profile <C=${meta.profile[0]}, W=${meta.profile[1]}, B=${meta.profile[2]}> · ${meta.samples} samples · trace_fnv ${meta.trace_fnv} · range_floor ${(meta.range_floor/32768).toFixed(2)} · caution_cap ${(meta.caution_cap/32768).toFixed(2)}`
+    : "";
+}
+
+function snapsUpTo(us) { return rows.filter(r => r.ev === "snap" && r.tick_us <= us); }
+function transUpTo(us) {
+  const seen = new Set(), out = [];
+  for (const r of rows) if (r.ev === "transition" && r.tick_us <= us) {
+    const k = r.tick_us + r.to;
+    if (!seen.has(k)) { seen.add(k); out.push(r); }
+  }
+  return out;
+}
+function stateAt(us) {
+  // transUpTo dedups the repeated rows the firmware emits on its
+  // endless replay loop; the last deduped transition wins.
+  const t = transUpTo(us);
+  return t.length ? t[t.length - 1].to : "NOMINAL";
+}
+
+function draw() {
+  const W = chart.width = chart.clientWidth * devicePixelRatio;
+  const H = chart.height = 300 * devicePixelRatio;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 40 * devicePixelRatio, padB = 22 * devicePixelRatio, padT = 8 * devicePixelRatio;
+  const plotW = W - padL - 8, plotH = H - padT - padB;
+  const x = us => padL + (us / durationUs) * plotW;
+  const y = v => padT + (1 - v) * plotH;
+
+  ctx.font = `${11 * devicePixelRatio}px ui-monospace`;
+  // state band along the bottom
+  const trans = transUpTo(simUs);
+  let bandStart = 0, bandState = "NOMINAL";
+  const band = (fromUs, toUs, st) => {
+    ctx.fillStyle = STATE_COLOR[st] || "#444";
+    ctx.globalAlpha = .8;
+    ctx.fillRect(x(fromUs), H - padB + 6, x(toUs) - x(fromUs), 6 * devicePixelRatio);
+    ctx.globalAlpha = 1;
+  };
+  for (const t of trans) { band(bandStart, t.tick_us, bandState); bandStart = t.tick_us; bandState = t.to; }
+  band(bandStart, simUs, bandState);
+
+  // gridlines + thresholds
+  ctx.strokeStyle = cssVar("--line"); ctx.lineWidth = 1;
+  for (const g of [0, .25, .5, .75, 1]) {
+    ctx.beginPath(); ctx.moveTo(padL, y(g)); ctx.lineTo(W - 8, y(g)); ctx.stroke();
+    ctx.fillStyle = cssVar("--faint"); ctx.fillText(g.toFixed(2), 4, y(g) + 4);
+  }
+  if (meta) {
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = cssVar("--caution");
+    const cc = meta.caution_cap / 32768;
+    ctx.beginPath(); ctx.moveTo(padL, y(cc)); ctx.lineTo(W - 8, y(cc)); ctx.stroke();
+    ctx.fillStyle = cssVar("--caution"); ctx.fillText("caution_cap", W - 90 * devicePixelRatio, y(cc) - 4);
+    ctx.setLineDash([]);
+  }
+
+  // ego + target traces from snap rows (stepped, 1 Hz as recorded)
+  const snaps = snapsUpTo(simUs);
+  const trace = (key, color, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2 * devicePixelRatio;
+    ctx.setLineDash(dash); ctx.beginPath();
+    snaps.forEach((s, i) => {
+      const vx = x(s.tick_us), vy = y(Math.max(0, s[key]) / 32768);
+      i === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  trace("ego_q15", cssVar("--ego"), []);
+  trace("target_q15", cssVar("--target"), [6, 4]);
+
+  // transition markers
+  for (const t of trans) {
+    ctx.strokeStyle = STATE_COLOR[t.to]; ctx.globalAlpha = .6;
+    ctx.beginPath(); ctx.moveTo(x(t.tick_us), padT); ctx.lineTo(x(t.tick_us), H - padB); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // playhead + axis
+  ctx.strokeStyle = cssVar("--dim");
+  ctx.beginPath(); ctx.moveTo(x(simUs), padT); ctx.lineTo(x(simUs), H - padB); ctx.stroke();
+  ctx.fillStyle = cssVar("--faint");
+  for (let s = 0; s <= durationUs / 1e6; s += 15)
+    ctx.fillText(s + "s", x(s * 1e6) - 8, H - 4);
+  // legend
+  ctx.fillStyle = cssVar("--ego"); ctx.fillText("— ego speed", padL + 6, padT + 14 * devicePixelRatio);
+  ctx.fillStyle = cssVar("--target"); ctx.fillText("- - commanded target", padL + 110 * devicePixelRatio, padT + 14 * devicePixelRatio);
+}
+
+function renderSide() {
+  const st = stateAt(simUs);
+  for (const id of ["NOMINAL", "CAUTION", "MRM_ENGAGED", "HOLD_SAFE"])
+    $("st-" + id).classList.toggle("on", id === st);
+  // LED cadence mirrors the firmware: 1 s / ~4 Hz / ~12 Hz / solid
+  const period = { NOMINAL: 1000, CAUTION: 250, MRM_ENGAGED: 83, HOLD_SAFE: 1 }[st];
+  const lit = st === "HOLD_SAFE" ? true : (performance.now() % period) < period / 2;
+  $("led").classList.toggle("lit", lit);
+
+  const log = $("translog"); log.innerHTML = "";
+  for (const t of transUpTo(simUs)) {
+    const d = document.createElement("div");
+    d.innerHTML = `${(t.tick_us / 1e6).toFixed(2)}s ${t.from} → <b style="color:${STATE_COLOR[t.to]}">${t.to}</b><br><span class="cause">${t.cause}</span>`;
+    log.appendChild(d);
+  }
+
+  const done = simUs >= durationUs - 1_000_000;
+  if (done) {
+    const ev = banner.filter(l => /hash|DETERMINISTIC|audit stream/.test(l)).join("\n");
+    $("verdict").innerHTML = ev
+      ? ev.replace(/DETERMINISTIC[^]*?silicon\./, m => `<span class="det">${m}</span>`)
+      : "end of stream";
+  } else $("verdict").textContent = "replaying…";
+  $("clock").textContent = (simUs / 1e6).toFixed(1);
+}
+
+function frame(ts) {
+  if (lastFrame !== null && playing) {
+    simUs += (ts - lastFrame) * 1000 * speed;
+    if (simUs > durationUs) simUs = durationUs;
+  }
+  lastFrame = ts;
+  draw(); renderSide();
+  requestAnimationFrame(frame);
+}
+
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "pause" : "play"; };
+$("restart").onclick = () => { simUs = 0; };
+document.querySelectorAll(".spd").forEach(b => b.onclick = () => {
+  speed = +b.dataset.s;
+  document.querySelectorAll(".spd").forEach(x => x.classList.toggle("active", x === b));
+});
+
+// Live board over Web Serial (Chrome/Edge): same renderer, live rows.
+$("serial").onclick = async () => {
+  if (!navigator.serial) { alert("Web Serial needs Chrome or Edge."); return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    $("srcname").textContent = "LIVE BOARD (USB serial)";
+    rows = []; banner = []; simUs = 0; durationUs = 1_000_000;
+    const dec = new TextDecoderStream();
+    port.readable.pipeTo(dec.writable);
+    const reader = dec.readable.getReader();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line) continue;
+        if (line.startsWith("{")) {
+          try {
+            const r = JSON.parse(line); rows.push(r);
+            if (r.tick_us !== undefined) { simUs = r.tick_us; durationUs = Math.max(durationUs, r.tick_us + 5_000_000); }
+            if (r.ev === "meta") meta = r;
+          } catch (e) {}
+        } else banner.push(line);
+      }
+    }
+  } catch (e) { /* user cancelled the port picker */ }
+};
+
+fetch("silicon-run-2026-08-16.log")
+  .then(r => r.text())
+  .then(t => { ingestText(t); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+
+AV MRM replay — Umwelt Engine v0.1 — ON SILICON
+board    : NUCLEO-F446RE (STM32F446RET6, Cortex-M4F)
+profile  : <C=4, W=64, B=8> (small, ADR-0020)
+channels : ego_speed, lead_range, lane_conf, link_heartbeat @ 50 Hz
+trace    : regenerated on-chip (synthetic scripted drive)
+
+run 1 — audit stream:
+{"ev":"meta","samples":18000,"trace_fnv":"c6331b8d6fdb285e","profile":[4,64,8],"link_threshold":4915,"link_debounce_ticks":5,"range_floor":12452,"range_debounce_ticks":3,"range_rearm_ticks":50,"obstacle_decay_ticks":150,"caution_cap":11469,"decel_std":14,"decel_firm":28,"hold_eps":655}
+{"ev":"snap","tick_us":0,"state":"NOMINAL","ego_q15":16390,"target_q15":16390,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":1000000,"state":"NOMINAL","ego_q15":16355,"target_q15":16355,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":2000000,"state":"NOMINAL","ego_q15":16404,"target_q15":16404,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":3000000,"state":"NOMINAL","ego_q15":16395,"target_q15":16395,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":4000000,"state":"NOMINAL","ego_q15":16394,"target_q15":16394,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":5000000,"state":"NOMINAL","ego_q15":16358,"target_q15":16358,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":6000000,"state":"NOMINAL","ego_q15":16412,"target_q15":16412,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":7000000,"state":"NOMINAL","ego_q15":16393,"target_q15":16393,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":8000000,"state":"NOMINAL","ego_q15":16363,"target_q15":16363,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":9000000,"state":"NOMINAL","ego_q15":16371,"target_q15":16371,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":10000000,"state":"NOMINAL","ego_q15":16396,"target_q15":16396,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":11000000,"state":"NOMINAL","ego_q15":16401,"target_q15":16401,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":12000000,"state":"NOMINAL","ego_q15":16387,"target_q15":16387,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":13000000,"state":"NOMINAL","ego_q15":16413,"target_q15":16413,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":14000000,"state":"NOMINAL","ego_q15":16378,"target_q15":16378,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":15000000,"state":"NOMINAL","ego_q15":16403,"target_q15":16403,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":16000000,"state":"NOMINAL","ego_q15":16387,"target_q15":16387,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":17000000,"state":"NOMINAL","ego_q15":16358,"target_q15":16358,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":18000000,"state":"NOMINAL","ego_q15":16414,"target_q15":16414,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":19000000,"state":"NOMINAL","ego_q15":16401,"target_q15":16401,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":20000000,"state":"NOMINAL","ego_q15":16363,"target_q15":16363,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":21000000,"state":"NOMINAL","ego_q15":16378,"target_q15":16378,"obstacle_level":0,"hazard":false}
+{"ev":"transition","tick_us":21820000,"from":"NOMINAL","to":"CAUTION","cause":"proximity floor: lead range below 0.38 for 60 ms","target_q15":11469}
+{"ev":"snap","tick_us":22000000,"state":"CAUTION","ego_q15":16399,"target_q15":11469,"obstacle_level":1,"hazard":false}
+{"ev":"snap","tick_us":23000000,"state":"CAUTION","ego_q15":16369,"target_q15":11469,"obstacle_level":1,"hazard":false}
+{"ev":"snap","tick_us":24000000,"state":"CAUTION","ego_q15":16396,"target_q15":11469,"obstacle_level":1,"hazard":false}
+{"ev":"transition","tick_us":24820000,"from":"CAUTION","to":"NOMINAL","cause":"obstacle clear: evidence decayed to zero","target_q15":16396}
+{"ev":"snap","tick_us":25000000,"state":"NOMINAL","ego_q15":16411,"target_q15":16411,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":26000000,"state":"NOMINAL","ego_q15":16372,"target_q15":16372,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":27000000,"state":"NOMINAL","ego_q15":16363,"target_q15":16363,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":28000000,"state":"NOMINAL","ego_q15":16391,"target_q15":16391,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":29000000,"state":"NOMINAL","ego_q15":16407,"target_q15":16407,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":30000000,"state":"NOMINAL","ego_q15":16362,"target_q15":16362,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":31000000,"state":"NOMINAL","ego_q15":16401,"target_q15":16401,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":32000000,"state":"NOMINAL","ego_q15":16362,"target_q15":16362,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":33000000,"state":"NOMINAL","ego_q15":16402,"target_q15":16402,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":34000000,"state":"NOMINAL","ego_q15":16363,"target_q15":16363,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":35000000,"state":"NOMINAL","ego_q15":16365,"target_q15":16365,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":36000000,"state":"NOMINAL","ego_q15":16409,"target_q15":16409,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":37000000,"state":"NOMINAL","ego_q15":16404,"target_q15":16404,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":38000000,"state":"NOMINAL","ego_q15":16405,"target_q15":16405,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":39000000,"state":"NOMINAL","ego_q15":16408,"target_q15":16408,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":40000000,"state":"NOMINAL","ego_q15":16379,"target_q15":16379,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":41000000,"state":"NOMINAL","ego_q15":16399,"target_q15":16399,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":42000000,"state":"NOMINAL","ego_q15":16397,"target_q15":16397,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":43000000,"state":"NOMINAL","ego_q15":16407,"target_q15":16407,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":44000000,"state":"NOMINAL","ego_q15":16357,"target_q15":16357,"obstacle_level":0,"hazard":false}
+{"ev":"snap","tick_us":45000000,"state":"NOMINAL","ego_q15":16404,"target_q15":16404,"obstacle_level":0,"hazard":false}
+{"ev":"transition","tick_us":45080000,"from":"NOMINAL","to":"MRM_ENGAGED","cause":"link watchdog: heartbeat missed or below threshold for 100 ms","target_q15":16401}
+{"ev":"snap","tick_us":46000000,"state":"MRM_ENGAGED","ego_q15":15780,"target_q15":15757,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":47000000,"state":"MRM_ENGAGED","ego_q15":15057,"target_q15":15057,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":48000000,"state":"MRM_ENGAGED","ego_q15":14370,"target_q15":14357,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":49000000,"state":"MRM_ENGAGED","ego_q15":13639,"target_q15":13657,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":50000000,"state":"MRM_ENGAGED","ego_q15":12964,"target_q15":12957,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":51000000,"state":"MRM_ENGAGED","ego_q15":12276,"target_q15":12257,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":52000000,"state":"MRM_ENGAGED","ego_q15":11529,"target_q15":11557,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":53000000,"state":"MRM_ENGAGED","ego_q15":10876,"target_q15":10857,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":54000000,"state":"MRM_ENGAGED","ego_q15":10148,"target_q15":10157,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":55000000,"state":"MRM_ENGAGED","ego_q15":9465,"target_q15":9037,"obstacle_level":1,"hazard":true}
+{"ev":"snap","tick_us":56000000,"state":"MRM_ENGAGED","ego_q15":8729,"target_q15":7637,"obstacle_level":2,"hazard":true}
+{"ev":"snap","tick_us":57000000,"state":"MRM_ENGAGED","ego_q15":8082,"target_q15":6237,"obstacle_level":2,"hazard":true}
+{"ev":"snap","tick_us":58000000,"state":"MRM_ENGAGED","ego_q15":7328,"target_q15":4837,"obstacle_level":2,"hazard":true}
+{"ev":"snap","tick_us":59000000,"state":"MRM_ENGAGED","ego_q15":6639,"target_q15":3437,"obstacle_level":1,"hazard":true}
+{"ev":"snap","tick_us":60000000,"state":"MRM_ENGAGED","ego_q15":5970,"target_q15":2037,"obstacle_level":1,"hazard":true}
+{"ev":"snap","tick_us":61000000,"state":"MRM_ENGAGED","ego_q15":5260,"target_q15":637,"obstacle_level":1,"hazard":true}
+{"ev":"snap","tick_us":62000000,"state":"MRM_ENGAGED","ego_q15":4530,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":63000000,"state":"MRM_ENGAGED","ego_q15":3830,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":64000000,"state":"MRM_ENGAGED","ego_q15":3129,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":65000000,"state":"MRM_ENGAGED","ego_q15":2432,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":66000000,"state":"MRM_ENGAGED","ego_q15":1753,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":67000000,"state":"MRM_ENGAGED","ego_q15":1079,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"transition","tick_us":67580000,"from":"MRM_ENGAGED","to":"HOLD_SAFE","cause":"ego at rest with zero command: hold latched","target_q15":0}
+{"ev":"snap","tick_us":68000000,"state":"HOLD_SAFE","ego_q15":358,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":69000000,"state":"HOLD_SAFE","ego_q15":5,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":70000000,"state":"HOLD_SAFE","ego_q15":6,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":71000000,"state":"HOLD_SAFE","ego_q15":1,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":72000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":73000000,"state":"HOLD_SAFE","ego_q15":8,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":74000000,"state":"HOLD_SAFE","ego_q15":5,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":75000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":76000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":77000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":78000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":79000000,"state":"HOLD_SAFE","ego_q15":5,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":80000000,"state":"HOLD_SAFE","ego_q15":5,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":81000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":82000000,"state":"HOLD_SAFE","ego_q15":7,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":83000000,"state":"HOLD_SAFE","ego_q15":8,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":84000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":85000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":86000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":87000000,"state":"HOLD_SAFE","ego_q15":1,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":88000000,"state":"HOLD_SAFE","ego_q15":0,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"snap","tick_us":89000000,"state":"HOLD_SAFE","ego_q15":5,"target_q15":0,"obstacle_level":0,"hazard":true}
+{"ev":"engine","icons":8,"indices":0,"symbols":0,"pipeline_errors":0}
+
+audit stream  : 96 rows (input-bound: trace digest in row 1)
+  run 1 hash  : 6d9c04ce3ab2156a
+  run 2 hash  : 6d9c04ce3ab2156a
+  DETERMINISTIC — byte-identical audit evidence on re-run, on silicon.
+final state   : HOLD_SAFE after 4500 ticks
+
+replaying at real time (90 s per pass); LED narrates the reflex state,
+transitions print live. No network, no cloud, no floats in the loop.
+
+{"ev":"transition","tick_us":21820000,"from":"NOMINAL","to":"CAUTION","cause":"proximity floor: lead range below 0.38 for 60 ms","target_q15":11469}
+{"ev":"transition","tick_us":24820000,"from":"CAUTION","to":"NOMINAL","cause":"obstacle clear: evidence decayed to zero","target_q15":16396}
+{"ev":"transition","tick_us":45080000,"from":"NOMINAL","to":"MRM_ENGAGED","cause":"link watchdog: heartbeat missed or below threshold for 100 ms","target_q15":16401}

@@ -6,6 +6,8 @@
 
 **[▶ Live](https://bamicallef35-netizen.github.io/umwelt-engine/)**: the `no_std` core compiled to WebAssembly, unchanged, condensing a sensor trace, or your pointer, into icons, indices and symbols in the browser.
 
+**[▶ On a board](https://bamicallef35-netizen.github.io/umwelt-engine/hardware/)**: the audit stream of a run on a NUCLEO-F446RE, replayed from the unedited log.
+
 Umwelt Engine turns raw sensor streams into structured *signs* (Peirce's
 triadic chain of **Icon → Index → Symbol**) and exchanges them with
 peers over a partition-tolerant mesh. Written in Rust, `no_std` at the
@@ -40,7 +42,30 @@ network link.
 | Python | PyO3 0.22 `abi3-py38` bindings — `pip install maturin && maturin develop` |
 | Metrics | Live `/metrics` endpoint, Prometheus text format |
 | Browser | the core as a 22 KB WebAssembly module, no bindings generator — [live page](https://bamicallef35-netizen.github.io/umwelt-engine/), [`web/`](web/) |
-| Status | v0.1.0 released; on-target hardware validation pending |
+| Status | v0.1.0 released; first board run logged ([On hardware](#on-hardware)); on-target timing and footprint measurement pending |
+
+## On hardware
+
+On 16 August 2026 the Small profile `<4,64,8>` ran on a NUCLEO-F446RE
+(STM32F446RET6, Cortex-M4F). The board's audit stream, captured over USB
+serial, is in
+[`docs/hardware/silicon-run-2026-08-16.log`](docs/hardware/silicon-run-2026-08-16.log),
+unedited. A [replay page](https://bamicallef35-netizen.github.io/umwelt-engine/hardware/)
+draws it.
+
+| | |
+|---|---|
+| Input | a scripted 90 s drive regenerated on-chip: four channels at 50 Hz, 4,500 ticks |
+| Determinism | two passes, byte-identical audit streams (hash `6d9c04ce3ab2156a`) |
+| Pipeline | 8 icons, 0 indices, 0 symbols, 0 errors |
+| Arithmetic | fixed-point, no floats in the loop |
+
+Three limits apply. No physical sensor was in the loop, since the board
+generated its own input. Icons formed while indices and symbols did not,
+so this run exercises the first stage of the chain only. The application
+on top, a safe-stop reflex layer the log calls `AV MRM replay`, is not in
+this repository. Timing and footprint have not been measured on the
+board.
 
 ## 30-second quickstart
 
